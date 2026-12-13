@@ -2,19 +2,30 @@
 
 ## Status
 
-Implementation and local validation complete; commit and remote branch verification are pending. No deployment, live email, pull request, or merge to `main` is authorized.
+The original implementation is on `dev/contact-worker-phase-1`. This follow-up reviews and corrects its deployment configuration; validation and publication of this review are pending. No deployment, live email, pull request, merge to `main`, DNS change, tenant-permission change, or resource provisioning is authorized.
 
 ## Recovery evidence
 
 - Local `git show 46ade0b` failed because the revision is unknown.
 - `git fsck --full --no-reflogs --unreachable` found no recoverable commit objects.
 - GitHub REST commit lookup for `46ade0b` returned “No commit found”.
-- `git ls-remote --heads origin dev/contact-worker-phase-1` returned no branch.
-- The local checkout began clean on `main`; the only local/remote ref was `main`.
+- At the time of original recovery, the development branch did not exist remotely. It was subsequently created, pushed, and verified at `0c1e7a5d3072450435167c7aa9592d2c779dd5fa`.
 
-## Decisions
+## Configuration review findings
 
-- Recreate a standalone API under `contact-worker/`; leave website HTML and CSS unchanged because the site currently has no form and the task prohibits those edits.
+- **Verified in repository before this review:** Wrangler named the script `medquant-contact-worker` and set `workers_dev = false`.
+- **Owner-provided infrastructure detail:** the existing hostname is `medquant-contact-api.mireese.workers.dev`. Cloudflare account details were not available for independent verification.
+- **Correction:** `wrangler.toml` now names `medquant-contact-api` and enables `workers_dev`. This targets the stated existing script and workers.dev endpoint, assuming the reported account subdomain and deploy-account access are accurate. No additional Worker application or DNS record is required for that workers.dev host.
+- **Verified in code:** all four requested secret names are used exactly. Values were not accessed, changed, rotated, or exposed.
+- **Verified in config/code:** `SUBMISSION_GUARD` binds `SubmissionGuard`, and `new_sqlite_classes` declares the SQLite-backed migration. A Durable Object resource and migration are required; nothing was provisioned. The `v1` migration is safe only if first for the existing script and the class has no existing namespace; compare the target's migration history/storage backend before deployment.
+- **Verified against current Cloudflare public docs:** SQLite-backed Durable Objects are available on Workers Free. Documented Free daily limits are 100,000 DO requests, 13,000 GB-s, 5 million SQLite row reads, 100,000 row writes, and 5 GB storage. Exceeding a Free DO limit can cause further operations to fail, rather than charge. Paid-plan usage can incur overage; current docs list $0.15/million DO requests after 1 million/month, $12.50/million GB-s after 400,000/month, and $0.20/GB-month above the included 5 GB SQLite storage, plus row operation rates. These prices/limits can change.
+- **Cloudflare guidance:** `workers.dev` hostname format matches `<worker-name>.<account-subdomain>.workers.dev`; its docs recommend a route/custom domain rather than workers.dev for business-critical production. The user's requested workers.dev configuration is retained, with that production caveat documented.
+- **Verified in code:** Graph uses client credentials and `.default`, sends only to `info@medquantllc.com` using that fixed mailbox endpoint, and sets submitter address only as `Reply-To`. This does not grant Graph permissions.
+- **Owner-reported, not independently verified:** Exchange Application RBAC tests passed for `info@medquantllc.com` (`InScope=True`) and were false for `michaelreese@medquantllc.com` and `inaelbaar@medquantllc.com`.
+
+## Original implementation architecture (unchanged in this review)
+
+- Keep the standalone API under `contact-worker/`; leave website HTML and CSS unchanged.
 - Use a Durable Object for a rolling limit of 5 submissions per client IP per 15 minutes and 24-hour submission-ID replay rejection.
 - Use only the requested existing secret names and a fixed sender/recipient of `info@medquantllc.com`.
 - Keep Exchange Application RBAC configuration outside the repository; document the existing mailbox-restricted assignment as an invariant to retain.
@@ -31,15 +42,29 @@ Implementation and local validation complete; commit and remote branch verificat
 - [x] Request bounds and field validation, Turnstile hostname/action checks, rate limiting, and replay checks are implemented and covered by tests.
 - [x] Upstream errors return generic responses without provider details or credentials.
 
+## Files changed in this review
+
+- `contact-worker/wrangler.toml`: rename deployment target to `medquant-contact-api` and enable `workers_dev`.
+- `contact-worker/IMPLEMENTATION.md`: document Worker target, Free/Paid DO availability and limits, workers.dev caveat, migration prerequisites, security evidence, assumptions, and external verification boundaries.
+- `contact-worker/WORK_RECORD.md`: record findings, evidence, decisions, security checks, unknowns, and validation status.
+
 ## Validation and remote publication
 
 - `npm --prefix contact-worker test`: 10 tests passed; all external services are mocked.
-- `node --check` passed for Worker source and tests.
-- Python `tomllib` parsed `wrangler.toml`; Worker entry point, origin, migration, and binding were checked.
-- `git diff --cached --check` passed; staged diff reviewed. No website HTML/CSS changes.
-- No deployment or real email was performed.
-- Automated tests: passed.
-- Diff review: passed.
-- Commit: pending.
-- Remote branch/SHA verification: pending.
-- Verify `contact-worker/IMPLEMENTATION.md` on remote branch: pending.
+- Python `tomllib` parsed `wrangler.toml`; Worker name, workers.dev setting, binding, and SQLite migration were asserted.
+- `node --check` passed for Worker source and tests; `git diff --check` passed.
+- Strengthened mocked Graph assertions cover the exact mailbox endpoint, POST method, text body, and fixed recipient.
+- Wrangler is not installed. Attempting to run an ephemeral Wrangler dry-run was denied by the permission gate; no runtime dry-run was performed.
+- Cloudflare plan/hostname/bindings and Microsoft 365 RBAC/permissions were not checked live. No real email or deployment occurred.
+- No website HTML/CSS or unrelated files were changed.
+- Automated tests: passed (10/10).
+- Syntax/config checks: passed.
+- Commit, push, and remote SHA verification for this follow-up: pending.
+
+### Public source evidence
+
+- Cloudflare docs source `src/content/docs/workers/configuration/routing/workers-dev.mdx`: workers.dev hostname structure, workers.dev enable/disable, and production guidance.
+- Cloudflare docs source `src/content/changelog/durable-objects/2025-04-07-durable-objects-free-tier.mdx`: Durable Objects available on Workers Free with plan limits.
+- Cloudflare docs source `src/content/partials/durable-objects/do-plans-note.mdx`: Free supports SQLite-backed Durable Objects.
+- Cloudflare docs source `src/content/partials/durable-objects/durable-objects-pricing.mdx` and `src/content/docs/durable-objects/platform/pricing.mdx`: compute and SQLite read/write/storage quotas/rates and Free-limit behavior.
+- Cloudflare docs source `src/content/docs/durable-objects/reference/durable-object-class-migrations-legacy.mdx`: `new_sqlite_classes` migration requirements.

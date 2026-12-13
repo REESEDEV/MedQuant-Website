@@ -1,7 +1,7 @@
-name = "medquant-contact-worker"
+name = "medquant-contact-api"
 main = "src/index.js"
 compatibility_date = "2026-12-13"
-workers_dev = false
+workers_dev = true
 
 [vars]
 ALLOWED_ORIGINS = "https://medquantllc.com"
