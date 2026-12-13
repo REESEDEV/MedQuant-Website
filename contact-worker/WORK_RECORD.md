@@ -1,5 +1,15 @@
 # Contact Worker work record
 
+## Temporary contact integration test page
+
+- **Current status:** The unlinked test page is prepared for review on `dev/contact-worker-phase-1`. It has not been published or tested against the live Worker, Turnstile, or Microsoft Graph. The earlier sections below describe the historical Worker configuration review.
+- **Files created:** `contact-test.html`, `assets/js/contact-test.js`, and `contact-worker/test/contact-page.test.js`. The existing website pages, navigation, Contact section, and Worker are unchanged.
+- **Implementation:** The standalone page reuses the site's stylesheet and renders an explicit Turnstile widget with the public site key and `contact` action. Each attempt resets and executes the widget before sending a fresh token and UUID as JSON. A 202 means accepted, not delivered. Known client rejections can be retried with a new challenge; network errors, server errors, and duplicate responses block retry on the page until the delivery outcome is investigated.
+- **Security:** The form warns against patient information, PHI, and sensitive medical data. Required inputs and lengths are checked, and the fields are disabled during verification and submission. No message is stored in browser storage or logged, and no secret or Microsoft credential is embedded. The browser supplies its normal Origin header. Server-side controls remain unchanged.
+- **Local validation:** `npm --prefix contact-worker test` passed 16 tests, including six frontend tests and ten existing Worker tests, using mocked external services. Frontend tests cover required fields, JSON shape, fresh UUIDs and tokens, duplicate prevention, verification failures, 202, rejection, and network failure. A local browser check with external requests blocked and mocked Turnstile and fetch verified native required-field validation, the request, in-flight disabling, and 202 handling. No email was sent. `node --check assets/js/contact-test.js` and `git diff --check` passed.
+- **Outstanding dependencies and limitations:** The owner's reported deployed Worker, exact CORS origin, Turnstile hostname/action, Microsoft Graph configuration, and mailbox-scoped RBAC have not been independently verified live. The actual widget and delivery path still require an approved test. Localhost is not the configured production origin or Turnstile hostname; mocks do not validate Cloudflare or Microsoft services. An unlinked page is still publicly accessible if published; `noindex` is not access control.
+- **Controlled live testing:** Obtain explicit approval before publishing the page or sending email. Arrange an approved temporary publication at `https://medquantllc.com/contact-test.html`, preserving the configured origin and hostname; do not merge to `main` without separate approval. With permission, submit only a clearly identified non-sensitive test message, check the page's acceptance response, and independently confirm receipt in the Info mailbox. If the result is ambiguous, check delivery before retrying. Remove the temporary page through an approved publication after testing.
+
 ## Status
 
 The original implementation is on `dev/contact-worker-phase-1`. This follow-up reviews and corrects its deployment configuration; validation and publication of this review are pending. No deployment, live email, pull request, merge to `main`, DNS change, tenant-permission change, or resource provisioning is authorized.
@@ -33,7 +43,7 @@ The original implementation is on `dev/contact-worker-phase-1`. This follow-up r
 ## Unknowns
 
 - The repository does not contain Exchange Application RBAC assignments or a Cloudflare account configuration, so the tenant-side mailbox scope cannot be inspected here.
-- No approved Worker route or Turnstile site key is configured in this static-site repository. Frontend integration and deployment remain out of scope.
+- At the time of this earlier review, no approved Worker route or Turnstile site key was configured in this static-site repository; the temporary integration page above now uses the owner-provided public site key and endpoint.
 
 ## Security checks
 
