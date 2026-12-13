@@ -14,7 +14,6 @@ platforms.html                 Categorized platform and technology experience
 assets/css/styles.css          Shared responsive styles and accessibility preferences
 assets/js/main.js              Shared mobile navigation and current copyright year
 assets/js/contact-test.js      Shared contact submission and verification logic
-contact-test.html              Temporary contact integration test page
 tests/contact-form.test.js     Contact submission behavior tests (Node.js)
 assets/images/architecture.svg Original decorative information architecture illustration
 assets/images/favicon.svg      Original MedQuant monogram
