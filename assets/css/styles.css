@@ -95,14 +95,23 @@ h2 { font-size: clamp(30px, 3vw, 40px); font-weight: 500; letter-spacing: -1.5px
 .research-topics h3 { flex: 1; font-size: 16px; font-weight: 450; letter-spacing: -.1px; }
 .research-note { border-top: 1px solid #315062; padding-top: 20px; color: #9bb7c5; font-size: 11px; }
 .contact { background: #fff; padding-bottom: 85px; }
-.contact-panel { display: grid; grid-template-columns: 1.15fr 1fr; gap: 100px; align-items: center; }
+.contact-panel { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 100px; align-items: center; }
 .contact h2 { margin-bottom: 20px; }
 .contact-panel > div > p:not(.eyebrow) { font-size: 14px; color: var(--muted); }
 .contact-details { position: relative; padding: 34px; background: #f2f7f7; border: 1px solid #dbe8e9; border-radius: 5px; }
-.contact-icon { display: block; color: var(--teal); font-size: 27px; line-height: 1; margin-bottom: 26px; }
 .contact-details h3 { font-size: 19px; font-weight: 600; margin-bottom: 14px; }
-.contact-details p { max-width: 320px; }
-.contact-status { display: inline-block; font-size: 11px; color: #44646c; margin-top: 24px; padding: 5px 10px; background: #e2eeee; border-radius: 3px; }
+.contact-panel .contact-warning, .contact-panel .contact-purpose { font-size: 13px; }
+.contact-warning { font-weight: 600; }
+.contact-purpose { margin-top: 8px; }
+.contact-form { margin-top: 22px; }
+.contact-form fieldset { display: grid; gap: 16px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.contact-form label { display: grid; gap: 5px; font-size: 13px; font-weight: 600; }
+.contact-form input, .contact-form textarea { width: 100%; padding: 10px; border: 1px solid #9aadb7; border-radius: 4px; background: #fff; color: var(--ink); font: inherit; }
+.contact-form input:focus-visible, .contact-form textarea:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.contact-form textarea { resize: vertical; }
+.contact-form button { justify-self: start; border: 0; cursor: pointer; }
+.contact-form button:disabled { opacity: .6; cursor: not-allowed; }
+.contact-form #form-status { min-height: 2em; margin-top: 14px; font-size: 13px; }
 .site-footer { border-top: 1px solid var(--line); background: #f8fafb; }
 .footer-main { display: flex; align-items: center; gap: 36px; padding-block: 38px; }
 .footer-main .brand { font-size: 20px; }

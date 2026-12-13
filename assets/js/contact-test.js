@@ -1,5 +1,5 @@
 (() => {
-  const form = document.getElementById("contact-test-form");
+  const form = document.getElementById("contact-form") || document.getElementById("contact-test-form");
   const fields = document.getElementById("contact-fields");
   const status = document.getElementById("form-status");
   const names = ["name", "email", "organization", "subject", "message"];
@@ -24,7 +24,7 @@
       return;
     }
     phase = "sending";
-    setStatus("Submitting test message...");
+    setStatus("Submitting message...");
     const payload = Object.fromEntries(names.map((name) => [name, form.elements[name].value.trim()]));
     payload.turnstileToken = token;
     try {
@@ -67,6 +67,7 @@
       widget = turnstile.render("#turnstile-widget", {
         sitekey: "0x4AAAAAAGso1QXqSYXFbELF",
         action: "contact",
+        size: form.id === "contact-form" ? "compact" : "normal",
         execution: "execute",
         appearance: "interaction-only",
         retry: "never",
