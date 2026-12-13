@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Contact integration test | MedQuant</title>
+    <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <style>
+      .test-content { max-width: 720px; padding-block: 60px; }
+      .test-content h1 { margin-bottom: 20px; }
+      .test-content p { margin-bottom: 20px; }
+      .test-warning { padding: 16px; border-left: 4px solid var(--teal); background: var(--paper); }
+      .test-form { display: grid; gap: 18px; }
+      .test-form fieldset { display: grid; gap: 18px; margin: 0; padding: 0; border: 0; }
+      .test-form label { display: grid; gap: 5px; font-weight: 600; }
+      .test-form input, .test-form textarea { width: 100%; padding: 10px; border: 1px solid #9aadb7; border-radius: 4px; color: var(--ink); font: inherit; }
+      .test-form input:focus-visible, .test-form textarea:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+      .test-form textarea { resize: vertical; }
+      .test-form button { justify-self: start; border: 0; cursor: pointer; }
+      .test-form button:disabled { opacity: .6; cursor: not-allowed; }
+      #form-status { min-height: 2em; }
+    </style>
+    <script defer src="assets/js/contact-test.js"></script>
+    <script defer src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onContactTurnstileLoad&amp;render=explicit"></script>
+  </head>
+  <body>
+    <main class="container test-content">
+      <p class="eyebrow">MedQuant / Integration test</p>
+      <h1>Contact form <span>test</span></h1>
+      <p>This temporary page tests the contact service. A request accepted by the service does not confirm email delivery.</p>
+      <p class="test-warning"><strong>Do not submit patient information, PHI, or other sensitive medical data.</strong></p>
+      <noscript>JavaScript is required to use this test form.</noscript>
+      <form id="contact-test-form" class="test-form" method="post">
+        <fieldset id="contact-fields" disabled>
+          <label for="name">Full Name
+            <input id="name" name="name" autocomplete="name" maxlength="100" required>
+          </label>
+          <label for="email">Email Address
+            <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+          </label>
+          <label for="organization">Organization (optional)
+            <input id="organization" name="organization" autocomplete="organization" maxlength="120">
+          </label>
+          <label for="subject">Subject
+            <input id="subject" name="subject" maxlength="150" required>
+          </label>
+          <label for="message">Message
+            <textarea id="message" name="message" rows="7" maxlength="5000" required></textarea>
+          </label>
+          <div id="turnstile-widget"></div>
+          <button class="button button-primary" type="submit">Submit Test Message</button>
+        </fieldset>
+        <p id="form-status" role="status" aria-live="polite">Loading verification...</p>
+      </form>
+    </main>
+  </body>
+</html>
