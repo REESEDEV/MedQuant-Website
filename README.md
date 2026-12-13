@@ -13,11 +13,14 @@ solutions.html                 MedQuant solutions; currently features CDB Conste
 platforms.html                 Categorized platform and technology experience
 assets/css/styles.css          Shared responsive styles and accessibility preferences
 assets/js/main.js              Shared mobile navigation and current copyright year
+assets/js/contact-test.js      Shared contact submission and verification logic
+contact-test.html              Temporary contact integration test page
+tests/contact-form.test.js     Contact submission behavior tests (Node.js)
 assets/images/architecture.svg Original decorative information architecture illustration
 assets/images/favicon.svg      Original MedQuant monogram
 ```
 
-The site uses semantic HTML, CSS, system fonts, and a small vanilla JavaScript file. It has no build step, external frameworks, analytics, backend, database, or contact form. Navigation and content remain available without JavaScript.
+The site uses semantic HTML, CSS, system fonts, and vanilla JavaScript, with no build step or external framework. The contact form uses Cloudflare Turnstile and an existing Cloudflare Worker; it requires JavaScript. Navigation and other content remain available without JavaScript.
 
 ## GitHub Pages
 
@@ -33,6 +36,8 @@ python3 -m http.server 8000
 
 Then open `http://localhost:8000`. Stop the server with Ctrl+C.
 
+Run the contact form tests with `node --test tests/contact-form.test.js`.
+
 ## Maintenance
 
 - Edit homepage text and sections in `index.html`; preserve section IDs used by navigation links. Keep shared page navigation and footer links consistent across all HTML pages.
@@ -42,7 +47,7 @@ Then open `http://localhost:8000`. Stop the server with Ctrl+C.
 - Keep CDB Constellation public content focused on the healthcare problems it addresses and its high-level capabilities. Do not publish internal architecture, schemas, database or table details, APIs, security configuration, algorithms, source code, engineering records, or other proprietary implementation information. Do not imply that every capability is production-ready, autonomous, certified, or clinically validated.
 - Describe vendor and platform experience as experience or training only. Do not claim affiliation, partnership, certification, endorsement, employment, or authorization; do not add vendor logos without separate approval.
 - Place approved, original images in `assets/images/`. The supplied SVG artwork is original decorative artwork, not a diagram of any MedQuant system. Replace it with approved MedQuant or Canva-designed artwork if desired; provide meaningful alternative text for informative images and empty alternative text for decorative images.
-- The Contact section intentionally contains no email address, phone number, or form. Replace its marked placeholder only after business contact details have been validated for public use.
+- Keep the Contact form for general business inquiries only, retain its sensitive-information warning, and do not add credentials to public files. A request accepted by the service does not confirm email delivery.
 - Keep claims factual. Do not publish unapproved client names, partnerships, certifications, outcomes, proprietary designs, credentials, or confidential project information.
 - The copyright year updates automatically, with an HTML fallback for visitors without JavaScript. Update that fallback during annual content reviews.
 
